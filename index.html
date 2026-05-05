@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>永旭智慧財產 — 著作權文件產生器</title>
+<style>
+@charset "utf-8";
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:微軟正黑體,"Microsoft JhengHei",sans-serif;background:#f5f5f5;color:#333;}
+header{background:#1a4a7a;color:#fff;padding:13px 22px;display:flex;align-items:center;gap:10px;}
+header h1{font-size:1.05rem;font-weight:600;}
+.container{display:flex;min-height:calc(100vh - 48px);}
+.form-panel{width:420px;min-width:380px;background:#fff;padding:15px;overflow-y:auto;border-right:1px solid #ddd;}
+.section-title{font-size:.7rem;font-weight:700;color:#1a4a7a;letter-spacing:1px;margin:15px 0 7px;border-bottom:2px solid #1a4a7a;padding-bottom:3px;}
+.section-title:first-child{margin-top:0;}
+label{display:block;font-size:.79rem;color:#555;margin:7px 0 2px;}
+input[type=text],input[type=tel],input[type=number],textarea{width:100%;padding:5px 8px;border:1px solid #ccc;border-radius:3px;font-size:.84rem;font-family:inherit;transition:border-color .2s;}
+input:focus,textarea:focus{outline:none;border-color:#1a4a7a;}
+input:disabled{background:#f0f0f0;color:#888;}
+.radio-group,.checkbox-group{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;}
+.radio-group label,.checkbox-group label{display:flex;align-items:center;gap:3px;font-size:.81rem;color:#333;margin:0;cursor:pointer;}
+input[type=radio],input[type=checkbox]{width:auto;}
+.sync-label{display:flex;align-items:center;gap:5px;font-size:.76rem;color:#1a4a7a;margin:4px 0 3px;cursor:pointer;}
+.sync-label input{width:auto;}
+.date-row{display:flex;gap:5px;}
+.date-row>div{flex:1;}
+.fee-hint{font-size:.76rem;color:#1a4a7a;font-weight:600;margin-top:3px;min-height:14px;}
+.foreign-block{display:flex;flex-direction:column;gap:5px;margin-top:4px;}
+.foreign-item{display:grid;grid-template-columns:55px 1fr 80px 26px;gap:4px;align-items:end;}
+.foreign-item label{font-size:.72rem;}
+.add-btn{margin-top:4px;padding:3px 10px;font-size:.76rem;cursor:pointer;border:1px solid #aaa;border-radius:3px;background:#f8f8f8;font-family:inherit;}
+.btn-generate{width:100%;margin-top:16px;padding:10px;background:#1a4a7a;color:#fff;border:none;border-radius:4px;font-size:.9rem;font-family:inherit;cursor:pointer;font-weight:600;}
+.btn-generate:hover{background:#254e87;}
+.author-item{background:#eef3f8;border:1px solid #b0c4d8;border-radius:4px;padding:8px;margin-bottom:6px;}
+.item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.item-title{font-size:.75rem;font-weight:700;color:#1a4a7a;}
+.item-header button{padding:2px 7px;border:1px solid #ccc;border-radius:3px;cursor:pointer;background:#fff;font-size:.8rem;}
+.sub-block{background:#f8f8f8;border:1px solid #e0e0e0;border-radius:4px;padding:10px;margin-top:4px;}
+.owner-item{background:#e8f0f8;border:1px solid #a0b8d0;border-radius:4px;padding:8px;margin-bottom:6px;}
+.fill-btn{padding:2px 8px;font-size:.74rem;cursor:pointer;border:1px solid #1a4a7a;border-radius:3px;background:#fff;color:#1a4a7a;font-family:inherit;}
+.fill-btn:hover{background:#1a4a7a;color:#fff;}
+/* 社團法人專用欄位預設隱藏 */
+.so{display:none!important;}
+body.agency-social .so{display:block!important;}
+body.agency-social label.so{display:block!important;}
+body.agency-social .so-flex{display:flex!important;}
+/* ── 預覽 ── */
+.preview-panel{flex:1;padding:18px;overflow-y:auto;background:#ddd;}
+.tab-bar{display:flex;gap:5px;margin-bottom:12px;align-items:flex-end;flex-wrap:wrap;}
+.tab{padding:5px 16px;border-radius:3px 3px 0 0;background:#bbb;cursor:pointer;font-size:.83rem;border:none;font-family:inherit;}
+.tab.active{background:#fff;font-weight:700;color:#1a4a7a;}
+.print-btn{margin-left:auto;padding:5px 14px;background:#c0392b;color:#fff;border:none;border-radius:3px;font-size:.8rem;cursor:pointer;font-family:inherit;}
+.print-btn:hover{background:#a93226;}
+.doc-wrap{background:#fff;width:210mm;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.15);font-family:標楷體,DFKai-SB,serif;}
+.fill{font-weight:bold;}
+.hidden{display:none;}
+/* ── 委任書 ── */
+.poa{padding:20mm 25mm;font-size:12pt;line-height:2;}
+.poa-title{text-align:center;font-size:20pt;font-weight:bold;letter-spacing:8px;margin-bottom:16pt;}
+.poa-body{margin-bottom:8pt;}
+.poa-items{margin:8pt 0 10pt 1em;line-height:2.2;}
+.poa-recipient{margin:14pt 0 8pt;line-height:2;}
+.poa-sign-cols{display:grid;grid-template-columns:1fr 1fr;gap:2pt 24pt;margin-top:10pt;font-size:11.5pt;line-height:2;}
+/* ── 委託書（社團法人）── */
+.entrust{padding:20mm 25mm;font-size:12pt;line-height:2;}
+.entrust-title{text-align:center;font-size:20pt;font-weight:bold;letter-spacing:8px;margin-bottom:20pt;}
+.entrust-body{text-indent:2em;margin-bottom:20pt;}
+.entrust-sign-cols{display:grid;grid-template-columns:1fr 1fr;gap:2pt 24pt;margin-top:6pt;font-size:11.5pt;line-height:2;}
+/* ── 申請書 ── */
+.apply{padding:12mm 16mm;font-size:11pt;line-height:1.6;}
+.apply-main-title{text-align:center;font-size:16pt;font-weight:bold;letter-spacing:4px;margin-bottom:10pt;border:2px solid #000;padding:6pt;display:inline-block;width:100%;}
+.apply-table{width:100%;border-collapse:collapse;margin-bottom:4pt;}
+.apply-table td{border:1px solid #333;padding:4pt 6pt;vertical-align:top;font-size:10.5pt;}
+.apply-th{background:#e8e8e8;font-weight:bold;text-align:center;}
+.apply-lbl{background:#f5f5f5;font-weight:bold;white-space:nowrap;width:22%;}
+.apply-lbl-wide{background:#f5f5f5;font-weight:bold;width:25%;}
+.apply-sub-title{font-weight:bold;background:#f0f0f0;padding:3pt 6pt;border:1px solid #333;border-bottom:none;font-size:10.5pt;}
+/* ── 契約書 ── */
+.ct{padding:20mm 22mm;font-size:11pt;line-height:1.85;}
+.ct-title{text-align:center;font-size:17pt;font-weight:bold;letter-spacing:6px;margin-bottom:16pt;}
+.ct-intro{text-indent:2em;margin-bottom:10pt;}
+.ct-art{margin-bottom:8pt;}
+.ct-art-title{font-weight:bold;}
+.ct-num-item{display:flex;gap:6pt;margin:3pt 0;}
+.ct-num{flex:0 0 auto;}
+.ct-num-content{flex:1;}
+.ct-fee-table{width:100%;border-collapse:collapse;margin:4pt 0;font-size:10.5pt;}
+.ct-fee-table th,.ct-fee-table td{border:1px solid #666;padding:3pt 5pt;text-align:center;}
+.ct-fee-table th{background:#f0f0f0;}
+.sign-area{margin-top:14pt;}
+.sign-cols{display:grid;grid-template-columns:1fr 1fr;gap:2pt 20pt;font-size:10.5pt;line-height:1.9;}
+.ct-date{text-align:center;margin-top:12pt;font-size:11pt;letter-spacing:4px;}
+/* ── 聲明書 ── */
+.decl{padding:25mm 25mm;font-size:12pt;line-height:2.2;}
+.decl-title{text-align:center;font-size:20pt;font-weight:bold;letter-spacing:8px;margin-bottom:24pt;}
+.decl-body{margin-bottom:16pt;}
+.decl-sign{display:grid;grid-template-columns:1fr 1fr;gap:2pt 24pt;font-size:11.5pt;line-height:2;margin-top:8pt;}
+@media print{
+  .form-panel,.tab-bar,header{display:none!important;}
+  .preview-panel{padding:0;background:#fff;}
+  .doc-wrap{box-shadow:none;width:100%;}
+  .hidden{display:none!important;}
+}
+</style>
+</head>
+<body>
+<header><h1>© 永旭智慧財產 — 著作權文件產生器</h1></header>
+<div class="container">
+
+<!-- ════ 左側表單 ════ -->
+<div class="form-panel">
+
+  <div class="section-title">登記單位</div>
+  <div class="radio-group" style="flex-direction:column;gap:6px">
+    <label><input type="radio" name="agency" value="fiic" checked onchange="toggleAgency()"> 財團法人台灣經濟科技發展研究院</label>
+    <label><input type="radio" name="agency" value="social" onchange="toggleAgency()"> 社團法人台灣著作權協會</label>
+  </div>
+
+  <div class="section-title">委任人資料</div>
+  <label>姓名／公司名稱 <span style="color:#c0392b">＊</span></label>
+  <input type="text" id="clientName" placeholder="例：王大明 / 創意設計有限公司">
+  <label class="sync-label" style="margin-top:5px"><input type="checkbox" id="isIndividual" onchange="toggleIndividual()"> 個人（非法人）</label>
+  <div id="companyFields">
+    <label>代表人</label>
+    <input type="text" id="representative" placeholder="負責人姓名">
+  </div>
+  <label>統一編號／身分證字號 <span style="color:#c0392b">＊</span></label>
+  <input type="text" id="idNo" placeholder="例：12345678 / A123456789">
+  <label>申請地址 <span style="color:#c0392b">＊</span></label>
+  <input type="text" id="regAddr" placeholder="登記地址">
+  <label>聯絡地址</label>
+  <label class="sync-label"><input type="checkbox" id="addrSame" onchange="syncAddr()"> 同申請地址</label>
+  <input type="text" id="contactAddr" placeholder="通訊地址">
+  <label>電話</label>
+  <input type="tel" id="phone" placeholder="07-3453388">
+  <label>行動電話</label>
+  <input type="tel" id="mobile" placeholder="0912345678">
+  <label>傳真</label>
+  <input type="tel" id="fax" placeholder="07-3453388">
+
+  <div class="section-title">著作資料</div>
+  <label>著作名稱 <span style="color:#c0392b">＊</span></label>
+  <input type="text" id="workName" placeholder="著作名稱">
+  <label class="so">著作數量</label>
+  <input type="text" id="workQty" class="so" placeholder="1" value="1">
+
+  <label style="margin-top:8px">著作人</label>
+  <div id="authorList"></div>
+  <button class="add-btn" onclick="addAuthor()">＋ 新增著作人</button>
+
+  <label style="margin-top:10px">著作財產權人</label>
+  <div id="ownerList"></div>
+  <button class="add-btn" onclick="addOwner()">＋ 新增著作財產權人</button>
+
+  <div class="section-title">著作種類</div>
+  <div class="checkbox-group" style="flex-direction:column;gap:4px">
+    <label><input type="checkbox" name="workType" value="語文"> 語文著作</label>
+    <label><input type="checkbox" name="workType" value="音樂"> 音樂著作</label>
+    <label><input type="checkbox" name="workType" value="美術"> 美術著作</label>
+    <label><input type="checkbox" name="workType" value="攝影"> 攝影著作</label>
+    <label><input type="checkbox" name="workType" value="圖形"> 圖形著作</label>
+    <label><input type="checkbox" name="workType" value="視聽"> 視聽著作</label>
+    <label><input type="checkbox" name="workType" value="錄音"> 錄音著作</label>
+    <label><input type="checkbox" name="workType" value="建築"> 建築著作</label>
+    <label><input type="checkbox" name="workType" value="電腦程式"> 電腦程式著作</label>
+    <label><input type="checkbox" name="workType" value="戲劇、舞蹈"> 戲劇、舞蹈著作</label>
+    <label><input type="checkbox" name="workType" value="其他" onchange="toggleOtherWorkType(this)"> 其他</label>
+  </div>
+  <input type="text" id="otherWorkTypeText" placeholder="請說明著作種類" style="display:none;margin-top:5px">
+
+  <div class="section-title">案件性質</div>
+  <div class="checkbox-group" style="flex-direction:column;gap:4px">
+    <label><input type="checkbox" name="caseNature" value="申請登記"> 申請登記</label>
+    <label><input type="checkbox" name="caseNature" value="再訴願"> 再訴願</label>
+    <label><input type="checkbox" name="caseNature" value="行政訴訟"> 行政訴訟</label>
+    <label><input type="checkbox" name="caseNature" value="其他" onchange="toggleOther('otherNatureText',this)"> 其他</label>
+  </div>
+  <input type="text" id="otherNatureText" placeholder="請說明案件性質" style="display:none;margin-top:5px">
+
+  <div class="section-title">登記事項</div>
+  <div class="checkbox-group" style="flex-direction:column;gap:5px">
+    <label><input type="checkbox" name="regItem" value="著作人登記"> 著作人登記</label>
+    <label><input type="checkbox" name="regItem" value="著作財產權登記"> 著作財產權登記</label>
+    <label><input type="checkbox" name="regItem" value="著作財產權讓與登記"> 著作財產權讓與登記</label>
+    <label><input type="checkbox" name="regItem" value="著作財產權專屬授權登記" onchange="toggleAuthContent(this)"> 著作財產權專屬授權登記</label>
+    <div id="authContentBlock" style="display:none;margin-left:14px;margin-top:3px">
+      <label>權利內容</label>
+      <div style="display:flex;align-items:center;gap:4px">
+        <input type="text" id="authContent" placeholder="例：重製、公開播送" style="flex:1">
+        <span style="font-size:.84rem">權</span>
+      </div>
+    </div>
+    <label><input type="checkbox" name="regItem" value="著作財產權處分之限制登記"> 著作財產權處分之限制登記</label>
+    <label><input type="checkbox" name="regItem" value="著作首次公開發表日登記"> 著作首次公開發表日登記</label>
+    <label><input type="checkbox" name="regItem" value="著作首次發行日登記"> 著作首次發行日登記</label>
+    <label><input type="checkbox" name="regItem" value="著作權質權登記"> 著作權質權登記</label>
+    <label><input type="checkbox" name="regItem" value="其他" onchange="toggleOther('otherRegItemText',this)"> 其他</label>
+  </div>
+  <input type="text" id="otherRegItemText" placeholder="請說明登記事項" style="display:none;margin-top:5px">
+
+  <!-- 社團法人申請書附加資料 -->
+  <div class="section-title so">申請書附加資料</div>
+  <div class="so" id="applyExtraBlock">
+    <label>著作完成日期</label>
+    <div class="date-row">
+      <div><label style="font-size:.72rem">西元年</label><input type="text" id="completedY" placeholder="2024"></div>
+      <div><label style="font-size:.72rem">月</label><input type="text" id="completedM" placeholder="1"></div>
+      <div><label style="font-size:.72rem">日</label><input type="text" id="completedD" placeholder="1"></div>
+    </div>
+    <label style="margin-top:6px">著作完成地點</label>
+    <input type="text" id="completedPlace" placeholder="例：台灣">
+    <label style="margin-top:4px">完成日期－提供證明文件</label>
+    <div class="radio-group">
+      <label><input type="radio" name="completedProof" value="有"> 有</label>
+      <label><input type="radio" name="completedProof" value="無" checked> 無</label>
+    </div>
+    <div id="completedProofContentBlock" style="display:none;margin-top:4px">
+      <label>證明文件內容</label>
+      <input type="text" id="completedProofContent" placeholder="證明文件說明">
+    </div>
+
+    <label style="margin-top:8px">著作首次發行日期</label>
+    <div class="date-row">
+      <div><label style="font-size:.72rem">西元年</label><input type="text" id="publishedY" placeholder="2024"></div>
+      <div><label style="font-size:.72rem">月</label><input type="text" id="publishedM" placeholder="1"></div>
+      <div><label style="font-size:.72rem">日</label><input type="text" id="publishedD" placeholder="1"></div>
+    </div>
+    <label style="margin-top:6px">著作首次發行地點</label>
+    <input type="text" id="publishedPlace" placeholder="例：台灣">
+    <label style="margin-top:4px">發行日期－提供證明文件</label>
+    <div class="radio-group">
+      <label><input type="radio" name="publishedProof" value="有"> 有</label>
+      <label><input type="radio" name="publishedProof" value="無" checked> 無</label>
+    </div>
+    <div id="publishedProofContentBlock" style="display:none;margin-top:4px">
+      <label>證明文件內容</label>
+      <input type="text" id="publishedProofContent" placeholder="證明文件說明">
+    </div>
+
+    <label style="margin-top:8px">著作登錄日</label>
+    <div class="date-row">
+      <div><label style="font-size:.72rem">西元年</label><input type="text" id="regDateY" placeholder="2024"></div>
+      <div><label style="font-size:.72rem">月</label><input type="text" id="regDateM" placeholder="1"></div>
+      <div><label style="font-size:.72rem">日</label><input type="text" id="regDateD" placeholder="1"></div>
+    </div>
+    <label style="margin-top:6px">著作登錄地點</label>
+    <input type="text" id="regPlace" placeholder="例：台灣">
+  </div>
+
+  <div class="section-title">費用</div>
+  <label>外國費用</label>
+  <div class="foreign-block" id="foreignBlock"></div>
+  <button class="add-btn" onclick="addForeign()">＋ 新增外國費用</button>
+  <label style="margin-top:10px">前酬金（自動加總，可修改）</label>
+  <input type="number" id="feeAmount" min="0" oninput="updateFeeHint()">
+  <div class="fee-hint" id="feeHint"></div>
+  <label>後酬金</label>
+  <input type="text" id="backFee" value="無">
+
+  <div class="section-title">乙方經手人</div>
+  <div class="radio-group">
+    <label><input type="radio" name="handlerOpt" value="李宗穎" checked onchange="updateHandler()"> 李宗穎</label>
+    <label><input type="radio" name="handlerOpt" value="林家均" onchange="updateHandler()"> 林家均</label>
+    <label><input type="radio" name="handlerOpt" value="其他" onchange="updateHandler()"> 其他</label>
+  </div>
+  <input type="text" id="handlerCustom" placeholder="請輸入經手人姓名" style="display:none;margin-top:5px" oninput="updateHandler()">
+
+  <div class="section-title">日期（契約書／委任書）</div>
+  <div class="date-row">
+    <div><label>民國年</label><input type="text" id="year"></div>
+    <div><label>月</label><input type="text" id="month"></div>
+    <div><label>日</label><input type="text" id="day"></div>
+  </div>
+
+  <button class="btn-generate" onclick="generate()">產生文件</button>
+</div>
+
+<!-- ════ 右側預覽 ════ -->
+<div class="preview-panel">
+  <div class="tab-bar">
+    <button id="tab-btn-0" class="tab active" onclick="switchTab(0)">委任書</button>
+    <button id="tab-btn-1" class="tab" onclick="switchTab(1)">申請書</button>
+    <button id="tab-btn-2" class="tab" onclick="switchTab(2)">契約書</button>
+    <button id="tab-btn-3" class="tab hidden" onclick="switchTab(3)">著作人聲明書</button>
+    <button id="tab-btn-4" class="tab hidden" onclick="switchTab(4)">電子檔聲明書</button>
+    <button class="print-btn" onclick="window.print()">列印 / 存 PDF</button>
+  </div>
+
+  <!-- ── 委任書 / 委託書 ── -->
+  <div id="tab-panel-0" class="doc-wrap">
+
+    <!-- 財團法人：著作權登記委任書 -->
+    <div id="poa-fiic">
+      <div class="poa">
+        <div class="poa-title">著作權登記委任書</div>
+        <div class="poa-body">
+          茲委任 <strong>李宗穎</strong> 代理人代理
+          <span class="fill" id="p-clientName">＿＿＿＿</span><span id="p-gender">　先生/小姐</span>
+          就「<span class="fill" id="p-workName">＿＿＿＿</span>」（著作類別：<span class="fill" id="p-workType">＿＿</span>著作）著作申請下列著作權登記事宜：
+        </div>
+        <div class="poa-items" id="p-regItems"></div>
+        <div class="poa-recipient">
+          此　　致<br>
+          <strong>財團法人台灣經濟科技發展研究院</strong><br>
+          著作權暨智慧權登記委員會　公鑒
+        </div>
+        <div class="poa-sign-cols">
+          <div>委任人：<span class="fill" id="p-name">＿＿＿＿＿＿</span>（簽章）</div>
+          <div>受任人：<strong>李宗穎</strong></div>
+          <div id="p-rep-row">代表人：<span class="fill" id="p-rep"></span>（簽章）</div>
+          <div>事務所：永旭智慧財產事務所</div>
+          <div>地　址：<span class="fill" id="p-addr">＿＿＿＿＿＿＿＿</span></div>
+          <div>地　址：高雄市左營區子華路116號2樓之3</div>
+          <div>電　話：<span class="fill" id="p-tel">＿＿＿＿</span></div>
+          <div>電　話：(07)345-3388</div>
+        </div>
+        <div class="ct-date" style="margin-top:20pt">
+          中　華　民　國　<span class="fill" id="p-year">　　　</span>　年　<span class="fill" id="p-month">　</span>　月　<span class="fill" id="p-day">　</span>　日
+        </div>
+      </div>
+    </div>
+
+    <!-- 社團法人：委託書 -->
+    <div id="poa-social" class="hidden">
+      <div class="entrust">
+        <div class="entrust-title">委　　託　　書</div>
+        <div class="entrust-body">
+          茲委託 <strong>永旭智慧財產事務所　李宗穎</strong> 為著作權代理人，就委任之「<span class="fill" id="e-workName">＿＿＿＿</span>」案件有代理之權。
+        </div>
+        <div class="entrust-sign-cols">
+          <div>申請人：<span class="fill" id="e-name">＿＿＿＿＿＿</span>（簽章）</div>
+          <div>代理人：永旭智慧財產事務所（簽章）</div>
+          <div id="e-rep-row">代表人：<span class="fill" id="e-rep"></span></div>
+          <div>代表人：李宗穎</div>
+          <div>地　址：<span class="fill" id="e-addr">＿＿＿＿＿＿＿＿</span></div>
+          <div>地　址：高雄市左營區子華路116號2樓之3</div>
+          <div>電　話：<span class="fill" id="e-tel">＿＿＿＿</span></div>
+          <div>電　話：(07)345-3388</div>
+        </div>
+        <div class="ct-date" style="margin-top:24pt">
+          中　華　民　國　<span class="fill" id="e-year">　　　</span>　年　<span class="fill" id="e-month">　</span>　月　<span class="fill" id="e-day">　</span>　日
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 申請書（tab-1）── -->
+  <div id="tab-panel-1" class="doc-wrap hidden">
+
+    <!-- 財團法人：著作權登記申請書 -->
+    <div id="apply-fiic">
+      <div class="apply">
+        <div style="text-align:center;font-size:10.5pt;font-weight:bold;margin-bottom:4pt">財團法人台灣經濟科技發展研究院　著作權暨智慧權登記委員會</div>
+        <div class="apply-main-title">著　作　權　登　記　申　請　書</div>
+
+        <table class="apply-table">
+          <tr>
+            <td class="apply-lbl">(1) 著作名稱</td>
+            <td id="fa-workName" class="fill" colspan="3">＿＿＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">(2) 著作類別</td>
+            <td id="fa-workType" class="fill">＿＿著作</td>
+            <td class="apply-lbl" style="width:20%">(4) 單位及數量</td>
+            <td id="fa-qty" class="fill" style="width:15%">1</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">(7) 申請登記事由</td>
+            <td colspan="3" style="line-height:1.8"><div id="fa-regItems"></div></td>
+          </tr>
+        </table>
+
+        <div class="apply-sub-title">(14) 著作人資料</div>
+        <table class="apply-table" style="border-top:none">
+          <tr>
+            <td class="apply-lbl">姓名或名稱</td>
+            <td id="fa-authorName" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl" style="width:22%">出生或設立日期</td>
+            <td id="fa-authorDob" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">國　　　籍</td>
+            <td>中華民國</td>
+            <td class="apply-lbl">統一編號/身份證號</td>
+            <td id="fa-authorId" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">住所或地址</td>
+            <td id="fa-authorAddr" class="fill" colspan="3">＿＿＿＿＿＿＿＿</td>
+          </tr>
+        </table>
+
+        <div class="apply-sub-title">(15) 著作財產權人資料</div>
+        <table class="apply-table" style="border-top:none">
+          <tr>
+            <td class="apply-lbl">姓名或名稱</td>
+            <td id="fa-ownerName" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl" style="width:22%">出生或設立日期</td>
+            <td id="fa-ownerDob" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">國　　　籍</td>
+            <td>中華民國</td>
+            <td class="apply-lbl">統一編號/身份證號</td>
+            <td id="fa-ownerId" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">住所或地址</td>
+            <td id="fa-ownerAddr" class="fill" colspan="3">＿＿＿＿＿＿＿＿</td>
+          </tr>
+        </table>
+
+        <div class="apply-sub-title">(22) 申請人</div>
+        <table class="apply-table" style="border-top:none">
+          <tr>
+            <td class="apply-lbl">姓名或名稱</td>
+            <td id="fa-clientName" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl" style="width:22%">國　　　籍</td>
+            <td>中華民國</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">統一編號/身份證號</td>
+            <td id="fa-idNo" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl">電　　　話</td>
+            <td id="fa-phone" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">住(居)所或地址</td>
+            <td id="fa-addr" class="fill" colspan="3">＿＿＿＿＿＿＿＿</td>
+          </tr>
+        </table>
+
+        <div class="apply-sub-title">(23) 代理人</div>
+        <table class="apply-table" style="border-top:none">
+          <tr>
+            <td class="apply-lbl">姓　　　名</td>
+            <td>李宗穎（簽章）</td>
+            <td class="apply-lbl" style="width:22%">職　　　稱</td>
+            <td>代理師</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">證書字號</td>
+            <td>TT000087</td>
+            <td class="apply-lbl">電　　　話</td>
+            <td>(07)345-3388</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">事務所地址</td>
+            <td colspan="3">高雄市左營區子華路116號2樓之3</td>
+          </tr>
+        </table>
+        <div style="font-size:10pt;margin-top:8pt;line-height:1.8">
+          申請人聲明：申請人遵守「著作權法」暨「著作權登記準則公報」之各項規定。<br>
+          申請日期：<span class="fill" id="fa-appDate">　　　年　　月　　日</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 社團法人：著作權登錄申請書 -->
+    <div id="apply-social" class="hidden">
+      <div class="apply">
+        <div class="apply-main-title">著　作　權　登　錄　申　請　書</div>
+
+        <table class="apply-table">
+          <tr>
+            <td class="apply-th" colspan="2">申　　請　　人</td>
+            <td class="apply-th" colspan="2">代理人（或代理單位）</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">姓名/名稱</td>
+            <td id="a-clientName" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl">姓名/名稱</td>
+            <td>永旭智慧財產事務所</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">代　表　人</td>
+            <td id="a-rep">（簽章）</td>
+            <td class="apply-lbl">代　表　人</td>
+            <td>李宗穎（簽章）</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">國　　　籍</td>
+            <td>中華民國</td>
+            <td class="apply-lbl">國　　　籍</td>
+            <td>中華民國</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">身份證字號/<br>統一編號</td>
+            <td id="a-idNo" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl">身份證字號/<br>統一編號</td>
+            <td>25963299</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">地　　　址</td>
+            <td id="a-addr" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl">地　　　址</td>
+            <td>高雄市左營區子華路116號2樓之3</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">電　　　話</td>
+            <td id="a-phone" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl">電　　　話</td>
+            <td>(07)345-3388</td>
+          </tr>
+          <tr>
+            <td colspan="4" style="font-size:10.5pt;padding:5pt 8pt">
+              ●　申請日期：<span class="fill" id="a-appDate">　　　年　　月　　日</span>
+              　　　　　　●　登錄字號：<span style="display:inline-block;min-width:60pt">　　　</span>字第<span style="display:inline-block;min-width:80pt">　　　　</span>號
+            </td>
+          </tr>
+        </table>
+
+        <table class="apply-table">
+          <tr>
+            <td class="apply-lbl">著　作　名　稱</td>
+            <td id="a-workName" class="fill" colspan="3">＿＿＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">著　作　類　別</td>
+            <td id="a-workType" class="fill">＿＿著作</td>
+            <td class="apply-lbl" style="width:20%">著作單位(數量)</td>
+            <td id="a-qty" class="fill" style="width:15%">1</td>
+          </tr>
+        </table>
+
+        <div class="apply-sub-title">一、著作人登錄</div>
+        <table class="apply-table" style="border-top:none">
+          <tr>
+            <td class="apply-lbl">姓　　　名</td>
+            <td id="a-authorName" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl" style="width:18%">國　　籍</td>
+            <td style="width:20%">中華民國</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">身份證字號</td>
+            <td id="a-authorId" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl">出生日期</td>
+            <td id="a-authorDob" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">戶籍地址</td>
+            <td id="a-authorRegAddr" class="fill" colspan="3">＿＿＿＿＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">通訊地址</td>
+            <td id="a-authorMailAddr" class="fill" colspan="3">＿＿＿＿＿＿＿＿</td>
+          </tr>
+        </table>
+
+        <div class="apply-sub-title">二、著作財產權人登錄</div>
+        <table class="apply-table" style="border-top:none">
+          <tr>
+            <td class="apply-lbl">姓名/名稱</td>
+            <td id="a-ownerName" class="fill">＿＿＿＿</td>
+            <td class="apply-lbl" style="width:18%">代　表　人</td>
+            <td id="a-ownerRep" class="fill" style="width:20%">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">國　　籍</td>
+            <td>中華民國</td>
+            <td class="apply-lbl">身份證字號/<br>統一編號</td>
+            <td id="a-ownerId" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">出生日期/<br>公司設立日期</td>
+            <td id="a-ownerDob" class="fill" colspan="3">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">戶籍地址</td>
+            <td id="a-ownerRegAddr" class="fill" colspan="3">＿＿＿＿＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl">通訊地址</td>
+            <td id="a-ownerMailAddr" class="fill" colspan="3">＿＿＿＿＿＿＿＿</td>
+          </tr>
+        </table>
+
+        <table class="apply-table">
+          <tr>
+            <td class="apply-lbl-wide">三、著作完成日期</td>
+            <td><span class="fill" id="a-completedDate">　　　</span>　提供證明文件：<span id="a-completedProof">□有　□無</span>　　證明文件內容：<span id="a-completedProofContent" class="fill"></span></td>
+          </tr>
+          <tr>
+            <td class="apply-lbl-wide">　　著作完成地點</td>
+            <td id="a-completedPlace" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl-wide">四、著作首次發行日期</td>
+            <td><span class="fill" id="a-publishedDate">　　　</span>　提供證明文件：<span id="a-publishedProof">□有　□無</span>　　證明文件內容：<span id="a-publishedProofContent" class="fill"></span></td>
+          </tr>
+          <tr>
+            <td class="apply-lbl-wide">　　著作首次發行地點</td>
+            <td id="a-publishedPlace" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl-wide">五、著作登錄日</td>
+            <td id="a-regDate" class="fill">＿＿＿＿</td>
+          </tr>
+          <tr>
+            <td class="apply-lbl-wide">六、著作登錄地點</td>
+            <td id="a-regPlace" class="fill">＿＿＿＿</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 契約書 ── -->
+  <div id="tab-panel-2" class="doc-wrap hidden">
+    <div class="ct">
+      <div class="ct-title">著作權案件委任契約書</div>
+      <div class="ct-intro">委任人（甲方）茲委任受任人（乙方）辦理著作權案件，雙方同意條件如下：</div>
+
+      <div class="ct-art">
+        <div><span class="ct-art-title">第一條　委辦內容：</span></div>
+        <div class="ct-num-item"><span class="ct-num">一、</span><div class="ct-num-content">著作名稱：<span class="fill" id="c-workName">＿＿＿＿＿＿</span></div></div>
+        <div class="ct-num-item"><span class="ct-num">二、</span><div class="ct-num-content" id="c-authors"><div>著　作　人：<span class="fill">＿＿＿＿</span></div><div>地　　　址：<span class="fill">＿＿＿＿＿＿＿＿</span></div></div></div>
+        <div class="ct-num-item"><span class="ct-num">三、</span><div class="ct-num-content" id="c-owners"><div>著作財產權人：<span class="fill">＿＿＿＿</span></div><div>地　　　　址：<span class="fill">＿＿＿＿＿＿＿＿</span></div></div></div>
+      </div>
+
+      <div class="ct-art">
+        <div><span class="ct-art-title">第二條　委辦範圍：</span></div>
+        <div class="ct-num-item"><span class="ct-num">一、</span><div class="ct-num-content">著作種類：<span class="fill" id="c-workTypes">＿＿＿＿</span></div></div>
+        <div class="ct-num-item"><span class="ct-num">二、</span><div class="ct-num-content">案件性質：<span class="fill" id="c-caseNature">＿＿＿＿</span></div></div>
+        <div class="ct-num-item"><span class="ct-num">三、</span><div class="ct-num-content">登記事項：<span class="fill" id="c-regItems">＿＿＿＿</span></div></div>
+      </div>
+
+      <div class="ct-art">
+        <div><span class="ct-art-title">第三條　委辦費用：</span></div>
+        <div class="ct-num-item"><span class="ct-num">一、</span><div class="ct-num-content"><div>乙方受委辦前條程序之費用（包括國外代理人費用），約定如下：</div><table class="ct-fee-table" id="c-feeTable"><tbody><tr><th>國　別</th><th>金額（新台幣）</th><th>國　別</th><th>金額（新台幣）</th></tr><tr><td>臺　灣</td><td class="fill" id="c-twFee"></td><td></td><td></td></tr></tbody></table></div></div>
+        <div class="ct-num-item"><span class="ct-num">二、</span><div class="ct-num-content">前酬金新台幣<span class="fill" id="c-feeText">＿＿</span>，於本契約簽訂同時由甲方一次付清，乙方於收到本費用後始有履行本契約之義務。</div></div>
+        <div class="ct-num-item"><span class="ct-num">三、</span><div class="ct-num-content">後酬金：<span class="fill" id="c-backFee">無</span>，於本程序終結時，由甲方一次付清。</div></div>
+        <div class="ct-num-item"><span class="ct-num">四、</span><div class="ct-num-content">本條所列之委辦費用僅為第二條第二款案件性質中勾選委辦之程序，其他未勾選程序如欲辦理，費用由甲方負擔，其金額依規費、本所服務費及外國代理人費用收取之。</div></div>
+        <div class="ct-num-item"><span class="ct-num">五、</span><div class="ct-num-content">本條所約定之費用如甲方未於所指定之期限內付清，則乙方無義務辦理所受任之事項，且經乙方限期催告後，如甲方仍不履行時，則本契約當然終止，乙方並得通知各外國代理人終止進行該程序及嗣後之一切程序。另乙方已先行代辦之服務費用，甲方仍應照付。</div></div>
+      </div>
+
+      <div class="ct-art"><span class="ct-art-title">第四條</span>　乙方對於甲方所委辦之案件內容，於辦理中應嚴守秘密不得外洩，並不得發生足以影響甲方權益之疏誤，否則應對甲方負損害賠償責任。但以不超過第三條第二款所載金額的三倍為限。</div>
+      <div class="ct-art"><span class="ct-art-title">第五條</span>　甲方確保所交付予乙方之資料，均無虛偽情事，如因不實致生損害或法律責任時，概由甲方負責，與乙方無關。</div>
+      <div class="ct-art"><span class="ct-art-title">第六條</span>　乙方於辦理過程中，應隨時將辦理經過如申請日、案號及其他重要函件，儘速通知或交付甲方。但甲方簽約後變更連絡處所，未即時通知乙方，因而聯絡不及致誤時限者，乙方不負責任。</div>
+      <div class="ct-art"><span class="ct-art-title">第七條</span>　凡經乙方正式通知甲方之任何事項，如甲方未依限答覆致延誤時限者，乙方不負責任。經乙方通知甲方繳費而未依限繳納者，亦同。</div>
+      <div class="ct-art"><span class="ct-art-title">第八條</span>　甲方如逕自撤回所委辦之程序，或未經乙方同意終止契約時，所約定之費用，仍應全數給付。</div>
+      <div class="ct-art"><span class="ct-art-title">第九條</span>　本約一式二份，經甲方暨乙方之經手人簽字或蓋章後生效，但有增刪修改時，需甲乙雙方於更動處蓋章始生效力，並由雙方各執乙份為憑。</div>
+      <div class="ct-art"><span class="ct-art-title">第十條</span>　雙方同意就合約內容發生訴訟時，以台灣高雄地方法院為第一審管轄法院。</div>
+
+      <div class="sign-area">
+        <div class="sign-cols">
+          <div><strong>甲　方：</strong></div><div><strong>乙　方：</strong></div>
+          <div>委任人：<span class="fill" id="c-name">＿＿＿＿＿＿</span></div><div>受任人：永旭智慧財產事務所</div>
+          <div id="c-rep-row">代表人：<span class="fill" id="c-rep"></span></div><div>經手人：<span class="fill" id="c-handler">李宗穎</span></div>
+          <div>統一編號：<span class="fill" id="c-id"></span></div><div>地址：高雄市左營區子華路116號2樓之3</div>
+          <div>聯絡地址：<span class="fill" id="c-contactAddr">＿＿＿＿＿＿＿＿</span></div><div>台北所：臺北市中正區莒光路47號1樓</div>
+          <div>行動電話：<span class="fill" id="c-mobile"></span></div><div>電話：(07)345-3388　傳真：(07)345-2122</div>
+          <div>電話：<span class="fill" id="c-phone"></span>　傳真：<span class="fill" id="c-fax"></span></div><div></div>
+        </div>
+        <div class="ct-date">中　華　民　國　<span class="fill" id="c-year">　　　</span>　年　<span class="fill" id="c-month">　</span>　月　<span class="fill" id="c-day">　</span>　日</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 著作人聲明書（社團法人）── -->
+  <div id="tab-panel-3" class="doc-wrap hidden">
+    <div class="decl">
+      <div class="decl-title">聲　　　明　　　書</div>
+      <div class="decl-body" style="line-height:2.2">
+        本人為著作人 <span class="fill" id="d-authorName">＿＿＿＿＿＿</span>（以下簡稱「本人」）委任社團法人台灣著作權協會對於「<span class="fill" id="d-workName">＿＿＿＿</span>」案件（以下簡稱「本著作」），辦理著作權登錄發證等相關事宜；本著作為
+      </div>
+      <div style="margin:4pt 0 16pt 3em;line-height:2.5;font-size:12pt">
+        ■　本人所構思完成之創作；及／或<br>
+        □　委託他人完成之創作；及／或<br>
+        □　由受雇員工於職務範圍內完成之創作。
+      </div>
+      <div style="margin-bottom:24pt;font-size:12pt">特此聲明</div>
+      <div class="decl-sign">
+        <div>著作人：<span class="fill" id="d-name">＿＿＿＿＿＿</span>（簽章）</div>
+        <div></div>
+        <div id="d-rep-row">代表人：<span class="fill" id="d-rep">＿＿＿＿</span></div>
+        <div></div>
+        <div>地　址：<span class="fill" id="d-addr">＿＿＿＿＿＿＿＿</span></div>
+        <div></div>
+      </div>
+      <div class="ct-date" style="margin-top:40pt">
+        中　華　民　國　<span class="fill" id="d-year">　　　</span>　年　<span class="fill" id="d-month">　</span>　月　<span class="fill" id="d-day">　</span>　日
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 電子檔作業聲明書（社團法人）── -->
+  <div id="tab-panel-4" class="doc-wrap hidden">
+    <div class="decl">
+      <div class="decl-title">電子檔作業聲明書</div>
+      <div class="decl-body" style="text-indent:2em;line-height:2.2">
+        本人為 ■ 著作人　■ 申請人 向社團法人台灣著作權協會申請以電子檔作業方式登錄發證「<span class="fill" id="ed-workName">＿＿＿＿</span>」案件（以下簡稱「本著作」），為此同意本著作申請相關之原始用印簽章文件由
+        □ 著作人 <span class="fill" id="ed-authorName">＿＿＿＿</span>
+        □ 申請人 <span class="fill" id="ed-clientName">＿＿＿＿</span>
+        □ 代理人
+        負責保存，若日後本著作因故與第三方發生法律爭訟，而有必要調閱原始申請文件時，由我方負責提供，一概與發證單位『社團法人台灣著作權協會』無涉。
+      </div>
+      <div style="margin-bottom:24pt;font-size:12pt">特此聲明</div>
+      <div class="decl-sign">
+        <div>著作人/申請人：<span class="fill" id="ed-name">＿＿＿＿＿＿</span>（簽章）</div>
+        <div>代理人：永旭智慧財產事務所（簽章）</div>
+        <div id="ed-rep-row">代表人：<span class="fill" id="ed-rep">＿＿＿＿</span></div>
+        <div>代表人：李宗穎</div>
+        <div>地　址：<span class="fill" id="ed-addr">＿＿＿＿＿＿＿＿</span></div>
+        <div>地　址：高雄市左營區子華路116號2樓之3</div>
+      </div>
+      <div class="ct-date" style="margin-top:24pt">
+        中　華　民　國　<span class="fill" id="ed-year">　　　</span>　年　<span class="fill" id="ed-month">　</span>　月　<span class="fill" id="ed-day">　</span>　日
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const REG_ITEMS_ALL = ['著作人登記','著作財產權登記','著作財產權讓與登記','著作財產權專屬授權登記','著作財產權處分之限制登記','著作首次公開發表日登記','著作首次發行日登記','著作權質權登記'];
+let currentTab = 0;
+
+function g(id){ return document.getElementById(id); }
+function sf(id,val){ const el=g(id); if(el) el.textContent=(val??''); }
+
+(function(){
+  const now=new Date();
+  g('year').value=now.getFullYear()-1911;
+  g('month').value=now.getMonth()+1;
+  g('day').value=now.getDate();
+})();
+
+addAuthor();
+addOwner();
+
+function toggleAgency(){
+  const isSocial = document.querySelector('input[name=agency]:checked').value==='social';
+  document.body.classList.toggle('agency-social', isSocial);
+  g('tab-btn-0').textContent = isSocial ? '委託書' : '委任書';
+  g('poa-fiic').classList.toggle('hidden', isSocial);
+  g('poa-social').classList.toggle('hidden', !isSocial);
+  g('apply-fiic').classList.toggle('hidden', isSocial);
+  g('apply-social').classList.toggle('hidden', !isSocial);
+  g('tab-btn-3').classList.toggle('hidden', !isSocial);
+  g('tab-btn-4').classList.toggle('hidden', !isSocial);
+  if(!isSocial && (currentTab===3||currentTab===4)) switchTab(0);
+}
+
+function toggleIndividual(){
+  g('companyFields').style.display = g('isIndividual').checked ? 'none' : '';
+}
+
+function syncAddr(){
+  if(g('addrSame').checked){ g('contactAddr').value=g('regAddr').value; g('contactAddr').disabled=true; }
+  else g('contactAddr').disabled=false;
+}
+g('regAddr').addEventListener('input',()=>{ if(g('addrSame').checked) g('contactAddr').value=g('regAddr').value; });
+
+function addOwner(){
+  const idx=g('ownerList').children.length+1;
+  const div=document.createElement('div');
+  div.className='owner-item';
+  div.innerHTML=`
+    <div class="item-header">
+      <span class="item-title">著作財產權人 ${idx}</span>
+      ${idx>1?'<button onclick="removeOwner(this)">✕</button>':''}
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:6px">
+      <button class="fill-btn" onclick="fillOwner(this,'委任人')">同委任人</button>
+      <button class="fill-btn" onclick="fillOwner(this,'著作人')">同著作人</button>
+    </div>
+    <label class="sync-label"><input type="checkbox" class="owner-is-ind" onchange="toggleOwnerInd(this)"> 個人（非法人）</label>
+    <label class="owner-lbl-name">公司名稱</label>
+    <input type="text" class="owner-name" placeholder="公司名稱">
+    <div class="owner-company-fields">
+      <label>代表人</label>
+      <input type="text" class="owner-rep" placeholder="代表人姓名">
+    </div>
+    <label class="owner-lbl-id">統一編號</label>
+    <input type="text" class="owner-id" placeholder="12345678">
+    <label class="owner-lbl-dob">公司設立日期</label>
+    <input type="text" class="owner-dob" placeholder="例：2000/01/01">
+    <label class="owner-lbl-addr">營登地址</label>
+    <input type="text" class="owner-addr" placeholder="營登地址">
+    <label class="so">通訊地址</label>
+    <label class="sync-label so"><input type="checkbox" class="owner-mail-same" onchange="syncOwnerMailItem(this)"> 同地址</label>
+    <input type="text" class="owner-mail-addr so" placeholder="通訊地址">
+  `;
+  g('ownerList').appendChild(div);
+}
+function toggleOwnerInd(cb){
+  const item=cb.closest('.owner-item');
+  const isInd=cb.checked;
+  item.querySelector('.owner-company-fields').style.display=isInd?'none':'';
+  item.querySelector('.owner-lbl-name').textContent=isInd?'姓名':'公司名稱';
+  item.querySelector('.owner-lbl-id').textContent=isInd?'身分證號碼':'統一編號';
+  item.querySelector('.owner-lbl-dob').textContent=isInd?'出生日期':'公司設立日期';
+  item.querySelector('.owner-lbl-addr').textContent=isInd?'戶籍地址':'營登地址';
+  item.querySelector('.owner-name').placeholder=isInd?'著作財產權人姓名':'公司名稱';
+  item.querySelector('.owner-id').placeholder=isInd?'A123456789':'12345678';
+  item.querySelector('.owner-dob').placeholder=isInd?'例：1980/01/01':'例：2000/01/01';
+  item.querySelector('.owner-addr').placeholder=isInd?'戶籍地址':'營登地址';
+}
+function removeOwner(btn){
+  btn.closest('.owner-item').remove();
+  [...g('ownerList').querySelectorAll('.item-title')].forEach((el,i)=>el.textContent=`著作財產權人 ${i+1}`);
+}
+function fillOwner(btn, source){
+  const item=btn.closest('.owner-item');
+  const clientIsInd=g('isIndividual').checked;
+  let n='',a='',r='',ido='',dob='',ma='',srcIsInd=false;
+  if(source==='委任人'){
+    n=g('clientName').value.trim();
+    a=g('regAddr').value.trim();
+    ma=g('contactAddr').value.trim()||a;
+    r=clientIsInd?'':(g('representative').value.trim()||'');
+    ido=g('idNo').value.trim();
+    srcIsInd=clientIsInd;
+  } else {
+    const el=g('authorList').querySelectorAll('.author-item')[0];
+    if(!el) return;
+    n=el.querySelector('.author-name').value.trim();
+    a=el.querySelector('.author-reg-addr').value.trim();
+    ido=el.querySelector('.author-id').value.trim();
+    dob=el.querySelector('.author-dob').value.trim();
+    ma=el.querySelector('.author-mail-addr')?.value.trim()||a;
+    srcIsInd=true;
+  }
+  const indCb=item.querySelector('.owner-is-ind');
+  indCb.checked=srcIsInd;
+  toggleOwnerInd(indCb);
+  item.querySelector('.owner-name').value=n;
+  item.querySelector('.owner-id').value=ido;
+  item.querySelector('.owner-dob').value=dob;
+  item.querySelector('.owner-addr').value=a;
+  const repEl=item.querySelector('.owner-rep'); if(repEl) repEl.value=r;
+  const maEl=item.querySelector('.owner-mail-addr'); if(maEl) maEl.value=ma;
+}
+function syncOwnerMailItem(cb){
+  const item=cb.closest('.owner-item');
+  const addr=item.querySelector('.owner-addr');
+  const mail=item.querySelector('.owner-mail-addr');
+  if(cb.checked){ mail.value=addr.value; mail.disabled=true; }
+  else mail.disabled=false;
+}
+
+function toggleOtherWorkType(cb){ g('otherWorkTypeText').style.display=cb.checked?'':'none'; }
+function toggleOther(targetId, cb){ g(targetId).style.display=cb.checked?'':'none'; }
+function toggleAuthContent(cb){ g('authContentBlock').style.display=cb.checked?'block':'none'; }
+
+document.addEventListener('change', function(e){
+  if(e.target.name==='completedProof') g('completedProofContentBlock').style.display=e.target.value==='有'?'block':'none';
+  if(e.target.name==='publishedProof') g('publishedProofContentBlock').style.display=e.target.value==='有'?'block':'none';
+});
+
+function addAuthor(){
+  const idx = g('authorList').children.length+1;
+  const div = document.createElement('div');
+  div.className='author-item';
+  div.innerHTML=`
+    <div class="item-header">
+      <span class="item-title">著作人 ${idx}</span>
+      ${idx>1?'<button onclick="removeAuthor(this)">✕</button>':''}
+    </div>
+    <label>姓名</label><input type="text" class="author-name" placeholder="著作人姓名">
+    <label>身份證字號</label><input type="text" class="author-id" placeholder="A123456789">
+    <label>出生日期</label><input type="text" class="author-dob" placeholder="例：1980/01/01">
+    <label>戶籍地址</label><input type="text" class="author-reg-addr" placeholder="戶籍地址">
+    <label class="so">國籍</label><input type="text" class="author-nat so" value="中華民國">
+    <label class="so">通訊地址</label>
+    <label class="sync-label so"><input type="checkbox" class="author-mail-same" onchange="syncAuthorMail(this)"> 同戶籍地址</label>
+    <input type="text" class="author-mail-addr so" placeholder="通訊地址">
+  `;
+  g('authorList').appendChild(div);
+}
+function removeAuthor(btn){
+  btn.closest('.author-item').remove();
+  [...g('authorList').querySelectorAll('.item-title')].forEach((el,i)=>el.textContent=`著作人 ${i+1}`);
+}
+function syncAuthorMail(cb){
+  const item=cb.closest('.author-item');
+  const regAddr=item.querySelector('.author-reg-addr');
+  const mailAddr=item.querySelector('.author-mail-addr');
+  if(cb.checked){ mailAddr.value=regAddr.value; mailAddr.disabled=true; }
+  else mailAddr.disabled=false;
+}
+
+function addForeign(){
+  const div=document.createElement('div');
+  div.className='foreign-item';
+  div.innerHTML=`
+    <div><label>國別</label><input type="text" class="f-country" placeholder="日本"></div>
+    <div><label>項目</label><input type="text" class="f-desc" placeholder="申請費"></div>
+    <div><label>金額</label><input type="number" class="f-amt" min="0" oninput="calcFee()"></div>
+    <button onclick="this.parentElement.remove();calcFee()" style="align-self:flex-end;padding:5px 8px;border:1px solid #ccc;border-radius:3px;cursor:pointer;background:#fff">✕</button>
+  `;
+  g('foreignBlock').appendChild(div);
+}
+function calcFee(){
+  let t=0; document.querySelectorAll('.f-amt').forEach(el=>t+=parseInt(el.value)||0);
+  g('feeAmount').value=t; updateFeeHint();
+}
+function updateFeeHint(){
+  const amt=parseInt(g('feeAmount').value)||0;
+  g('feeHint').textContent=amt>0?`NT$ ${amt.toLocaleString()} = ${toChinese(amt)}`:'';
+}
+function toChinese(n){
+  if(!n) return '';
+  n=Math.floor(Math.abs(n));
+  const d=['','壹','貳','參','肆','伍','陸','柒','捌','玖'];
+  const u=['','拾','佰','仟'],grp=['','萬','億'];
+  let r='',gi=0,tmp=n;
+  while(tmp>0){
+    const c=tmp%10000;
+    if(c){
+      let s='',p0=false;
+      for(let i=3;i>=0;i--){
+        const digit=Math.floor(c/Math.pow(10,i))%10;
+        if(!digit){ if(s&&!p0) s+='零'; p0=true; }
+        else{ s+=d[digit]+u[i]; p0=false; }
+      }
+      r=s.replace(/零+$/,'')+grp[gi]+r;
+    }
+    tmp=Math.floor(tmp/10000); gi++;
+  }
+  return r+'元整';
+}
+
+function updateHandler(){
+  const opt=document.querySelector('input[name=handlerOpt]:checked').value;
+  g('handlerCustom').style.display=opt==='其他'?'':'none';
+  sf('c-handler', opt==='其他'?g('handlerCustom').value:opt);
+}
+
+function switchTab(idx){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', parseInt(t.id.split('-')[2])===idx));
+  [0,1,2,3,4].forEach(i=>{ const p=g('tab-panel-'+i); if(p) p.classList.toggle('hidden', i!==idx); });
+  currentTab=idx;
+}
+
+function generate(){
+  const yr=g('year').value||'　　　', mo=g('month').value||'　', dy=g('day').value||'　';
+  const isSocial=document.body.classList.contains('agency-social');
+  const isInd=g('isIndividual').checked;
+  const name=g('clientName').value.trim()||'＿＿＿＿＿＿';
+  const rep=isInd?'':(g('representative').value.trim()||'');
+  const id=g('idNo').value.trim()||'';
+  const regAddr=g('regAddr').value.trim()||'＿＿＿＿＿＿＿＿';
+  const contactAddr=g('contactAddr').value.trim()||regAddr;
+  const phone=g('phone').value.trim()||'';
+  const mobile=g('mobile').value.trim()||'';
+  const fax=g('fax').value.trim()||'';
+  const hOpt=document.querySelector('input[name=handlerOpt]:checked').value;
+  const handler=hOpt==='其他'?g('handlerCustom').value:hOpt;
+
+  const otherWT=g('otherWorkTypeText').value.trim();
+  const workTypes=[...document.querySelectorAll('input[name=workType]:checked')]
+    .map(c=>c.value==='其他'&&otherWT?`其他（${otherWT}）`:c.value);
+  const workTypeStr=workTypes.join('、')||'＿＿';
+
+  const otherNat=g('otherNatureText').value.trim();
+  const caseNatures=[...document.querySelectorAll('input[name=caseNature]:checked')]
+    .map(c=>c.value==='其他'&&otherNat?`其他（${otherNat}）`:c.value);
+
+  const checkedReg=new Set([...document.querySelectorAll('input[name=regItem]:checked')].map(c=>c.value));
+  const authContent=g('authContent').value.trim();
+  const otherReg=g('otherRegItemText').value.trim();
+  const regItemsArr=[...checkedReg].map(v=>{
+    if(v==='著作財產權專屬授權登記'&&authContent) return `著作財產權專屬授權登記（${authContent}權）`;
+    if(v==='其他'&&otherReg) return `其他（${otherReg}）`;
+    return v;
+  });
+
+  const authors=[...g('authorList').querySelectorAll('.author-item')].map(el=>({
+    name: el.querySelector('.author-name').value.trim()||'＿＿＿＿',
+    regAddr: el.querySelector('.author-reg-addr').value.trim()||'＿＿＿＿＿＿＿＿',
+    id: el.querySelector('.author-id').value.trim()||'',
+    dob: el.querySelector('.author-dob').value.trim()||'',
+    nat: el.querySelector('.author-nat')?.value.trim()||'中華民國',
+    mailAddr: el.querySelector('.author-mail-addr')?.value.trim()||''
+  }));
+  const firstAuthor=authors[0]||{name:'＿＿＿＿',regAddr:'＿＿＿＿＿＿＿＿',id:'',dob:'',nat:'中華民國',mailAddr:''};
+
+  const owners=[...g('ownerList').querySelectorAll('.owner-item')].map(el=>({
+    name:    el.querySelector('.owner-name').value.trim()||'＿＿＿＿',
+    addr:    el.querySelector('.owner-addr').value.trim()||'＿＿＿＿＿＿＿＿',
+    isInd:   el.querySelector('.owner-is-ind')?.checked||false,
+    rep:     el.querySelector('.owner-rep')?.value.trim()||'',
+    id:      el.querySelector('.owner-id')?.value.trim()||'',
+    dob:     el.querySelector('.owner-dob')?.value.trim()||'',
+    mailAddr:el.querySelector('.owner-mail-addr')?.value.trim()||''
+  }));
+  const firstOwner=owners[0]||{name:'＿＿＿＿',addr:'＿＿＿＿＿＿＿＿',rep:'',id:'',dob:'',mailAddr:''};
+
+  // ═══ 委任書（財團法人）═══
+  sf('p-clientName', name);
+  g('p-gender').textContent = isInd ? '　先生/小姐' : '';
+  if(rep&&!isInd){ g('p-rep-row').style.display=''; sf('p-rep',rep); } else g('p-rep-row').style.display='none';
+  sf('p-workName', g('workName').value.trim()||'＿＿＿＿＿＿');
+  sf('p-workType', workTypes.length?workTypes.join('、'):'＿＿');
+  let riHtml='';
+  REG_ITEMS_ALL.forEach(item=>{
+    const on=checkedReg.has(item);
+    let label=item;
+    if(item==='著作財產權專屬授權登記'&&on&&authContent) label+=`　權利內容：${authContent}權`;
+    riHtml+=`<div>${on?'■':'□'}　${label}</div>`;
+  });
+  if(checkedReg.has('其他')) riHtml+=`<div>■　其他：${otherReg||'＿＿'}</div>`;
+  else riHtml+='<div>□　其他</div>';
+  g('p-regItems').innerHTML=riHtml;
+  sf('p-name',name); sf('p-rep',rep); sf('p-addr',regAddr);
+  sf('p-tel', phone||mobile||'＿＿＿＿');
+  sf('p-year',yr); sf('p-month',mo); sf('p-day',dy);
+
+  // ═══ 委託書（社團法人）═══
+  sf('e-workName', g('workName').value.trim()||'＿＿＿＿＿＿');
+  sf('e-name',name);
+  if(rep&&!isInd){ g('e-rep-row').style.display=''; sf('e-rep',rep); } else g('e-rep-row').style.display='none';
+  sf('e-addr',regAddr); sf('e-tel',phone||mobile||'＿＿＿＿');
+  sf('e-year',yr); sf('e-month',mo); sf('e-day',dy);
+
+  // ═══ 台經院申請書（財團法人）═══
+  sf('fa-workName', g('workName').value.trim()||'＿＿＿＿＿＿');
+  sf('fa-workType', (workTypes.length?workTypes.join('、'):'＿＿')+'著作');
+  sf('fa-qty', g('workQty').value||'1');
+  let faRiHtml='';
+  REG_ITEMS_ALL.forEach(item=>{
+    const on=checkedReg.has(item);
+    let label=item;
+    if(item==='著作財產權專屬授權登記'&&on&&authContent) label+=`（${authContent}權）`;
+    faRiHtml+=`${on?'■':'□'}　${label}　`;
+  });
+  if(checkedReg.has('其他')) faRiHtml+=`■　其他：${otherReg||'＿＿'}`;
+  else faRiHtml+='□　其他';
+  g('fa-regItems').innerHTML=faRiHtml;
+  sf('fa-authorName', firstAuthor.name);
+  sf('fa-authorDob', firstAuthor.dob||'＿＿＿＿');
+  sf('fa-authorId', firstAuthor.id||'＿＿＿＿');
+  sf('fa-authorAddr', firstAuthor.regAddr);
+  sf('fa-ownerName', firstOwner.name);
+  sf('fa-ownerDob', firstOwner.dob||'＿＿＿＿');
+  sf('fa-ownerId', firstOwner.id||'＿＿＿＿');
+  sf('fa-ownerAddr', firstOwner.addr);
+  sf('fa-clientName', name);
+  sf('fa-idNo', id||'＿＿＿＿');
+  sf('fa-phone', phone||mobile||'＿＿＿＿');
+  sf('fa-addr', regAddr);
+  sf('fa-appDate', `${yr}年${mo}月${dy}日`);
+
+  // ═══ 社團法人申請書 ═══
+  sf('a-clientName',name);
+  g('a-rep').textContent = (rep&&!isInd) ? `${rep}（簽章）` : '（簽章）';
+  sf('a-idNo',id||'＿＿＿＿');
+  sf('a-addr',regAddr);
+  sf('a-phone',phone||mobile||'＿＿＿＿');
+  sf('a-appDate',`${yr}年${mo}月${dy}日`);
+  sf('a-workName',g('workName').value.trim()||'＿＿＿＿＿＿');
+  sf('a-workType',(workTypes.length?workTypes.join('、'):'＿＿')+'著作');
+  sf('a-qty',g('workQty').value||'1');
+  sf('a-authorName',firstAuthor.name);
+  sf('a-authorId',firstAuthor.id||'＿＿＿＿');
+  sf('a-authorDob',firstAuthor.dob||'＿＿＿＿');
+  sf('a-authorRegAddr',firstAuthor.regAddr);
+  sf('a-authorMailAddr',firstAuthor.mailAddr||firstAuthor.regAddr);
+  sf('a-ownerName',firstOwner.name);
+  sf('a-ownerRep',firstOwner.rep||'—');
+  sf('a-ownerId',firstOwner.id||'＿＿＿＿');
+  sf('a-ownerDob',firstOwner.dob||'＿＿＿＿');
+  sf('a-ownerRegAddr',firstOwner.addr);
+  sf('a-ownerMailAddr',firstOwner.mailAddr||firstOwner.addr);
+  const cY=g('completedY').value,cM=g('completedM').value,cD=g('completedD').value;
+  sf('a-completedDate',cY&&cM&&cD?`${cY}年${cM}月${cD}日`:'＿＿年＿月＿日');
+  const cProof=document.querySelector('input[name=completedProof]:checked')?.value||'無';
+  g('a-completedProof').textContent=cProof==='有'?'■有　□無':'□有　■無';
+  sf('a-completedProofContent',cProof==='有'?(g('completedProofContent').value||''):'');
+  sf('a-completedPlace',g('completedPlace').value||'＿＿＿＿');
+  const pY=g('publishedY').value,pM=g('publishedM').value,pD=g('publishedD').value;
+  sf('a-publishedDate',pY&&pM&&pD?`${pY}年${pM}月${pD}日`:'＿＿年＿月＿日');
+  const pProof=document.querySelector('input[name=publishedProof]:checked')?.value||'無';
+  g('a-publishedProof').textContent=pProof==='有'?'■有　□無':'□有　■無';
+  sf('a-publishedProofContent',pProof==='有'?(g('publishedProofContent').value||''):'');
+  sf('a-publishedPlace',g('publishedPlace').value||'＿＿＿＿');
+  const rY=g('regDateY').value,rM=g('regDateM').value,rD=g('regDateD').value;
+  sf('a-regDate',rY&&rM&&rD?`${rY}年${rM}月${rD}日`:'＿＿年＿月＿日');
+  sf('a-regPlace',g('regPlace').value||'＿＿＿＿');
+
+  // ═══ 契約書 ═══
+  sf('c-workName',g('workName').value.trim()||'＿＿＿＿＿＿');
+  g('c-authors').innerHTML=authors.map(a=>`<div>著　作　人：<span class="fill">${a.name}</span></div><div>地　　　址：<span class="fill">${a.regAddr}</span></div>`).join('');
+  g('c-owners').innerHTML=owners.map(o=>{
+    let html=`<div>著作財產權人：<span class="fill">${o.name}</span>`;
+    if(!o.isInd && o.rep) html+=`　代表人：<span class="fill">${o.rep}</span>`;
+    if(o.id) html+=`　統一編號：<span class="fill">${o.id}</span>`;
+    html+=`</div><div>地　　　　址：<span class="fill">${o.addr}</span></div>`;
+    return html;
+  }).join('');
+  sf('c-workTypes',workTypeStr);
+  sf('c-caseNature',caseNatures.join('、')||'＿＿');
+  sf('c-regItems',regItemsArr.join('、')||'＿＿');
+  const feeAmt=parseInt(g('feeAmount').value)||0;
+  const foreignItems=[...document.querySelectorAll('.foreign-item')].map(el=>({
+    country:el.querySelector('.f-country')?.value.trim()||'',amt:parseInt(el.querySelector('.f-amt')?.value)||0
+  })).filter(f=>f.country);
+  const twAmt=feeAmt-foreignItems.reduce((s,f)=>s+f.amt,0);
+  let feeRows=`<tbody><tr><th>國　別</th><th>金額（新台幣）</th><th>國　別</th><th>金額（新台幣）</th></tr>`;
+  if(!foreignItems.length){
+    feeRows+=`<tr><td>臺　灣</td><td class="fill">${feeAmt>0?feeAmt.toLocaleString()+' 元':''}</td><td></td><td></td></tr>`;
+  } else {
+    feeRows+=`<tr><td>臺　灣</td><td class="fill">${twAmt>0?twAmt.toLocaleString()+' 元':''}</td><td>${foreignItems[0].country}</td><td class="fill">${foreignItems[0].amt.toLocaleString()} 元</td></tr>`;
+    for(let i=1;i<foreignItems.length;i++){
+      feeRows+=`<tr><td></td><td></td><td>${foreignItems[i].country}</td><td class="fill">${foreignItems[i].amt.toLocaleString()} 元</td></tr>`;
+    }
+  }
+  feeRows+=`</tbody>`;
+  g('c-feeTable').innerHTML=feeRows;
+  sf('c-feeText',feeAmt>0?toChinese(feeAmt):'＿＿');
+  sf('c-backFee',g('backFee').value||'無');
+  sf('c-name',name); sf('c-rep',rep);
+  g('c-rep-row').style.display=(!isInd&&rep)?'':'none';
+  sf('c-id',id); sf('c-contactAddr',contactAddr);
+  sf('c-mobile',mobile); sf('c-phone',phone); sf('c-fax',fax);
+  sf('c-handler',handler);
+  sf('c-year',yr); sf('c-month',mo); sf('c-day',dy);
+
+  // ═══ 著作人聲明書（社團法人）═══
+  sf('d-authorName', firstAuthor.name);
+  sf('d-workName', g('workName').value.trim()||'＿＿＿＿＿＿');
+  sf('d-name', firstAuthor.name);
+  if(firstAuthor.name&&firstAuthor.name!=='＿＿＿＿'){
+    g('d-rep-row').style.display='none';
+  } else {
+    g('d-rep-row').style.display='none';
+  }
+  sf('d-addr', firstAuthor.regAddr);
+  sf('d-year',yr); sf('d-month',mo); sf('d-day',dy);
+
+  // ═══ 電子檔作業聲明書（社團法人）═══
+  sf('ed-workName', g('workName').value.trim()||'＿＿＿＿＿＿');
+  sf('ed-authorName', firstAuthor.name);
+  sf('ed-clientName', name);
+  sf('ed-name', name);
+  if(rep&&!isInd){ g('ed-rep-row').style.display=''; sf('ed-rep',rep); } else g('ed-rep-row').style.display='none';
+  sf('ed-addr', regAddr);
+  sf('ed-year',yr); sf('ed-month',mo); sf('ed-day',dy);
+}
+
+// IPOS 橋接
+(function(){
+  const p=new URLSearchParams(location.search);
+  if(!p.has('ipos_name')) return;
+  g('clientName').value=p.get('ipos_name')||'';
+  g('representative').value=p.get('ipos_rep')||'';
+  g('idNo').value=p.get('ipos_id')||'';
+  g('regAddr').value=p.get('ipos_addr')||'';
+  g('phone').value=p.get('ipos_phone')||'';
+  g('mobile').value=p.get('ipos_mobile')||'';
+  if(p.get('ipos_ind')==='true'){ g('isIndividual').checked=true; toggleIndividual(); }
+  const fa=g('authorList').querySelector('.author-name');
+  if(fa&&!fa.value) fa.value=g('clientName').value;
+  generate();
+})();
+</script>
+</body>
+</html>
